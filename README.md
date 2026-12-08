@@ -7,8 +7,9 @@ An AI-powered incident response assistant for on-call reliability engineers (SRE
 ## Quickstart Guide
 
 ### Prerequisites
-- **Node.js**: v18.0.0 or higher
+- **Node.js**: v20.9.0 or higher
 - **npm**: v9.0.0 or higher
+- **An LLM API key** (optional to launch the app, required for AI incident analysis)
 
 ---
 
@@ -23,14 +24,42 @@ cd frontend
 # 2. Install dependencies (first-time only)
 npm install
 
-# 3. Start the Next.js development server
+# 3. Configure an LLM provider
+cp .env.example .env.local
+# Edit .env.local and set GROQ_API_KEY (recommended),
+# or GEMINI_API_KEY / OPENAI_API_KEY.
+
+# 4. Start the Next.js development server
 npm run dev
+```
+
+On Windows PowerShell, replace `cp .env.example .env.local` with:
+
+```powershell
+Copy-Item .env.example .env.local
 ```
 
 Open your browser and navigate to:
 ```
 http://localhost:3000
 ```
+
+`.env.local` is gitignored. Never commit real API keys. If no provider key is
+configured, the app can start, but incident analysis returns an **LLM Not
+Configured** response.
+
+#### LLM providers
+
+Set **one** of the following keys in `frontend/.env.local`:
+
+| Provider | Required key | Common optional overrides |
+| --- | --- | --- |
+| Groq (recommended) | `GROQ_API_KEY` | `GROQ_MODEL`, `LLM_MODEL` |
+| Google Gemini | `GEMINI_API_KEY` | `GEMINI_MODEL`, `LLM_MODEL` |
+| OpenAI or an OpenAI-compatible service | `OPENAI_API_KEY` | `OPENAI_MODEL`, `OPENAI_BASE_URL`, `LLM_MODEL` |
+
+See [`frontend/.env.example`](frontend/.env.example) for a starting template.
+Provider selection checks Groq first, then Gemini, then OpenAI.
 
 ---
 
@@ -44,6 +73,9 @@ npm run build
 npm start
 ```
 
+Keep the same LLM provider variables available in `.env.local` or in the
+production environment.
+
 ---
 
 ### 3. Run the Backend Test Suite
@@ -53,6 +85,24 @@ To test the Hindsight memory engine, mitigation ranking, and divergence detectio
 ```bash
 # Run from the project root
 node tests/hindsight.test.js
+```
+
+To verify the optimized frontend build:
+
+```bash
+cd frontend
+npm run build
+```
+
+---
+
+### Project Structure
+
+```text
+frontend/   Next.js web application, API routes, and TypeScript Hindsight engine
+engine/     Standalone JavaScript Hindsight engine and zero-memory baseline
+tests/      Backend verification suite and isolated fixtures
+data/       Local incident memory (SQLite / JSON persistence)
 ```
 
 ---

@@ -6,13 +6,14 @@
 const assert = require('assert');
 const path = require('path');
 const fs = require('fs');
+const os = require('os');
 const HindsightEngine = require('../engine/hindsight');
 const GenericAgent = require('../engine/generic_agent');
 
 console.log('🧪 Starting Incident Response Agent (IRA) Test Suite...\n');
 
-// 1. Initialize Engine with dedicated isolated test fixture
-const testDataPath = path.join(__dirname, 'test_incidents.json');
+// 1. Initialize Engine with dedicated isolated test fixture (leaves tracked fixtures untouched)
+const testDataPath = path.join(os.tmpdir(), `ira-test-incidents-${process.pid}.json`);
 const mockIncidents = [
   {
     id: 'INC-402',
